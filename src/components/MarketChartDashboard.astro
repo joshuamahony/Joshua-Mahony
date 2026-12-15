@@ -1,0 +1,138 @@
+---
+interface Market {
+  name: string;
+  symbol: string;
+  linkSymbol?: string;
+  category: string;
+  description?: string;
+}
+interface Props { mode: 'snapshot' | 'sectors' }
+const { mode } = Astro.props;
+const snapshot: Market[] = [
+  { category: 'US equity indices', name: 'S&P 500', symbol: 'FOREXCOM:SPXUSD' },
+  { category: 'US equity indices', name: 'Nasdaq 100', symbol: 'NASDAQ:NDX' },
+  { category: 'US equity indices', name: 'Dow Jones', symbol: 'DJ:DJI' },
+  { category: 'US equity indices', name: 'Russell 2000', symbol: 'TVC:RUT' },
+  { category: 'Global equity indices', name: 'FTSE 100', symbol: 'TVC:UKX' },
+  { category: 'Global equity indices', name: 'DAX 40', symbol: 'XETR:DAX' },
+  { category: 'Global equity indices', name: 'Nikkei 225', symbol: 'TVC:NI225' },
+  { category: 'Global equity indices', name: 'Hang Seng', symbol: 'TVC:HSI' },
+  { category: 'Foreign exchange', name: 'EUR/USD', symbol: 'FX:EURUSD' },
+  { category: 'Foreign exchange', name: 'GBP/USD', symbol: 'FX:GBPUSD' },
+  { category: 'Foreign exchange', name: 'USD/JPY', symbol: 'FX:USDJPY' },
+  { category: 'Foreign exchange', name: 'AUD/USD', symbol: 'FX:AUDUSD' },
+  { category: 'Foreign exchange', name: 'USD/CAD', symbol: 'FX:USDCAD' },
+  { category: 'Foreign exchange', name: 'USD/CHF', symbol: 'FX:USDCHF' },
+  { category: 'Commodities', name: 'Gold', symbol: 'TVC:GOLD' },
+  { category: 'Commodities', name: 'Silver', symbol: 'TVC:SILVER' },
+  { category: 'Commodities', name: 'Copper', symbol: 'COMEX:HG1!' },
+  { category: 'Commodities', name: 'WTI crude', symbol: 'TVC:USOIL' },
+  { category: 'Commodities', name: 'Brent crude', symbol: 'TVC:UKOIL' },
+  { category: 'Commodities', name: 'Natural gas', symbol: 'NYMEX:NG1!' },
+  { category: 'Crypto and rates', name: 'Bitcoin', symbol: 'BITSTAMP:BTCUSD' },
+  { category: 'Crypto and rates', name: 'Ethereum', symbol: 'BITSTAMP:ETHUSD' },
+  { category: 'Crypto and rates', name: 'US 10Y yield', symbol: 'TVC:US10Y' },
+  { category: 'Crypto and rates', name: 'US Dollar Index', symbol: 'TVC:DXY' }
+];
+const sectorList = [
+  ['Technology','XLK'],['Financials','XLF'],['Energy','XLE'],
+  ['Industrials','XLI'],['Health Care','XLV'],['Consumer Discretionary','XLY'],
+  ['Consumer Staples','XLP'],['Communication Services','XLC'],
+  ['Utilities','XLU'],['Real Estate','XLRE'],['Materials','XLB']
+];
+const sectors: Market[] = sectorList.map(([name, ticker]) => ({
+  category: 'Relative strength versus SPY',
+  name,
+  symbol: `AMEX:${ticker}/AMEX:SPY`,
+  linkSymbol: `AMEX:${ticker}/AMEX:SPY`,
+  description: `${ticker} / SPY`
+}));
+const markets = mode === 'sectors' ? sectors : snapshot;
+const categories = [...new Set(markets.map((m) => m.category))];
+const timeframes = mode === 'sectors'
+  ? [{ v: 'D', n: 'Daily' },{ v: 'W', n: 'Weekly' },{ v: 'M', n: 'Monthly' }]
+  : [{ v: '15', n: '15m' },{ v: '60', n: '1H' },{ v: '240', n: '4H' },{ v: 'D', n: 'Daily' }];
+const symbolUrl = (symbol: string) => 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(symbol);
+---
+<div class="market-dashboard" data-chart-dashboard data-default-interval="D">
+  <div class="market-dashboard-controls">
+    <div class="market-timeframes" role="group" aria-label="Select timeframe for all charts">
+      <span class="market-control-label">All charts:</span>
+      {timeframes.map(({ v, n }) => (
+        <button type="button" data-chart-interval={v} class:list={['market-timeframe', { active: v === 'D' }]} aria-pressed={v === 'D' ? 'true' : 'false'}>{n}</button>
+      ))}
+    </div>
+    {mode === 'snapshot' && <label class="market-search-label">Filter charts <input type="search" data-chart-filter placeholder="e.g. gold, EUR/USD…" autocomplete="off" /></label>}
+  </div>
+  <p class="market-dashboard-note">
+    {mode === 'sectors'
+      ? 'Each chart shows a sector ETF price divided by SPY. A rising line means relative outperformance; a falling line means underperformance. These are ETF price ratios, not total-return indices.'
+      : 'Charts are grouped by market. Change the timeframe once to update all visible candlestick charts, or use search to find a market.'}
+  </p>
+  {categories.map((category) => (
+    <section class="market-category" data-chart-category aria-label={category}>
+      <h2>{category}</h2>
+      <div class="market-chart-grid">
+        {markets.filter((m) => m.category === category).map((market) => (
+          <article class="market-chart-card" data-chart-card data-chart-style={mode === 'sectors' ? 'line' : 'candles'} data-symbol={market.symbol} data-chart-search={`${market.name} ${market.symbol} ${market.description || ''}`}>
+            <div class="market-chart-title">
+              <div>
+                <h3>{market.name}</h3>
+                <span>{market.description || market.symbol}</span>
+              </div>
+              <a href={symbolUrl(market.linkSymbol || market.symbol)} target="_blank" rel="noopener noreferrer" aria-label={`Open ${market.name} on TradingView`}>Expand ↗</a>
+            </div>
+            <div class="market-chart-host" data-chart-host aria-label={`TradingView chart for ${market.name}`}>
+              <p class="market-chart-loading">Chart loads when visible…</p>
+            </div>
+            <div class="market-chart-source">
+              <span>{mode === 'sectors' ? 'Relative performance' : 'Price chart'}</span>
+              <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+  <p class="market-data-disclaimer">Charts supplied by TradingView; exchange data may be delayed and symbol availability varies. Charts are for research and education, not investment advice. Changing the timeframe reloads visible embedded charts. If a ratio cannot be displayed by an embedded widget, use its Expand link to view the formula directly in TradingView.</p>
+</div>
+<script is:inline src="/js/market-charts.js" defer></script>
+<style>
+  .market-dashboard { margin-top: 30px; }
+  .market-dashboard-controls { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;background:#f4f6f6;padding:16px;border:1px solid #dfe5e6;border-radius:8px;position:sticky;top:72px;z-index:9; }
+  .market-timeframes { display:flex;align-items:center;flex-wrap:wrap;gap:7px; }
+  .market-control-label { font-size:12px;font-weight:700;color:#5f7180;margin-right:7px; }
+  .market-timeframe { appearance:none;border:1px solid #cdd6d8;background:white;color:#102033;font:700 12px/1.2 system-ui,sans-serif;border-radius:5px;padding:12px 15px;cursor:pointer;min-height:44px; }
+  .market-timeframe.active,.market-timeframe[aria-pressed=true] { background:#102033;color:white;border-color:#102033; }
+  .market-timeframe:focus-visible,.market-search-label input:focus-visible {outline:2px solid #b28d4f;outline-offset:2px;}
+  .market-search-label {display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#526477;}
+  .market-search-label input {background:white;border:1px solid #cdd6d8;min-height:42px;border-radius:5px;padding:9px 12px;font-size:14px;min-width:190px;}
+  .market-dashboard-note {font-size:14px;color:#536376;line-height:1.6;margin:18px 0;}
+  .market-category {margin-top:42px;}
+  .market-category h2 {font:400 29px/1.2 Georgia,serif;color:#102033;letter-spacing:-.035em;margin:0 0 18px;}
+  .market-chart-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+  .market-chart-card {min-width:0;background:#fff;border:1px solid #e0e6e6;border-radius:7px;overflow:hidden;}
+  .market-chart-title {display:flex;align-items:center;justify-content:space-between;gap:7px;padding:12px 12px 9px;}
+  .market-chart-title h3 {font-size:15px;font-weight:750;color:#102033;margin:0 0 3px;line-height:1.25;}
+  .market-chart-title span {font:11px system-ui,sans-serif;color:#68798b;}
+  .market-chart-title a {font:700 11px system-ui,sans-serif;text-decoration:none;white-space:nowrap;color:#97754e;padding:8px 0;}
+  .market-chart-host {height:250px;position:relative;background:#fff;}
+  .market-chart-loading {margin:0;height:100%;display:grid;place-items:center;font-size:12px;color:#80909e;}
+  .market-chart-source {display:flex;align-items:center;justify-content:space-between;padding:8px 12px 10px;font-size:10px;color:#75828e;}
+  .market-chart-source a {color:#92754d;text-decoration:underline;}
+  .market-data-disclaimer {font-size:12px;color:#637484;line-height:1.6;margin:32px 0 0;}
+  [hidden] {display:none !important;}
+  @media(max-width:1150px) {.market-chart-grid {grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:650px) {
+    .market-dashboard-controls {top:68px;gap:12px;}
+    .market-timeframes {width:100%;gap:6px;}
+    .market-control-label {width:100%;}
+    .market-timeframe {flex:1;padding:10px 9px;}
+    .market-search-label {width:100%;}
+    .market-search-label input {width:100%;box-sizing:border-box;}
+    .market-chart-grid {grid-template-columns:1fr;gap:14px;}
+    .market-category {margin-top:32px;}
+    .market-category h2 {font-size:25px;}
+    .market-chart-host {height:290px;}
+  }
+</style>

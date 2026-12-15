@@ -9,30 +9,39 @@ interface Market {
 interface Props { mode: 'snapshot' | 'sectors' }
 const { mode } = Astro.props;
 const snapshot: Market[] = [
-  { category: 'US equity indices', name: 'S&P 500', symbol: 'FOREXCOM:SPXUSD' },
-  { category: 'US equity indices', name: 'Nasdaq 100 (ETF proxy)', symbol: 'NASDAQ:QQQ' },
-  { category: 'US equity indices', name: 'Dow Jones (ETF proxy)', symbol: 'AMEX:DIA' },
-  { category: 'US equity indices', name: 'Russell 2000 (ETF proxy)', symbol: 'AMEX:IWM' },
-  { category: 'Global equity indices', name: 'UK equities (EWU ETF proxy)', symbol: 'AMEX:EWU' },
-  { category: 'Global equity indices', name: 'German equities (EWG ETF proxy)', symbol: 'AMEX:EWG' },
-  { category: 'Global equity indices', name: 'Japanese equities (EWJ ETF proxy)', symbol: 'AMEX:EWJ' },
-  { category: 'Global equity indices', name: 'Hong Kong equities (EWH ETF proxy)', symbol: 'AMEX:EWH' },
-  { category: 'Foreign exchange', name: 'EUR/USD', symbol: 'FX:EURUSD' },
-  { category: 'Foreign exchange', name: 'GBP/USD', symbol: 'FX:GBPUSD' },
-  { category: 'Foreign exchange', name: 'USD/JPY', symbol: 'FX:USDJPY' },
-  { category: 'Foreign exchange', name: 'AUD/USD', symbol: 'FX:AUDUSD' },
-  { category: 'Foreign exchange', name: 'USD/CAD', symbol: 'FX:USDCAD' },
-  { category: 'Foreign exchange', name: 'USD/CHF', symbol: 'FX:USDCHF' },
+  // Index CFDs and proxies are selected for intraday chart coverage. Actual
+  // exchange-listed benchmarks may use a different session or calculation.
+  { category: 'Indices', name: 'US 500', symbol: 'FOREXCOM:SPXUSD', description: 'S&P 500 indicative index' },
+  { category: 'Indices', name: 'Nasdaq', symbol: 'FOREXCOM:NSXUSD', description: 'US 100 index CFD' },
+  { category: 'Indices', name: 'Dow', symbol: 'FOREXCOM:DJI', description: 'Dow Jones indicative index' },
+  { category: 'Indices', name: 'Russell 2000', symbol: 'FOREXCOM:US2000', description: 'US 2000 index CFD' },
+  { category: 'Indices', name: 'FTSE 100', symbol: 'FOREXCOM:UKXGBP', description: 'UK 100 indicative index' },
+  { category: 'Indices', name: 'DAX', symbol: 'FOREXCOM:GER40', description: 'Germany 40 index CFD' },
+  { category: 'Indices', name: 'CAC', symbol: 'FOREXCOM:FRA40', description: 'France 40 index CFD' },
+  { category: 'Indices', name: 'Euro Stoxx 50', symbol: 'FOREXCOM:EU50', description: 'Eurozone 50 index CFD' },
+  { category: 'Indices', name: 'Hang Seng', symbol: 'FOREXCOM:HK50', description: 'Hong Kong 50 index CFD' },
+  { category: 'Indices', name: 'Nikkei', symbol: 'FOREXCOM:JP225', description: 'Japan 225 index CFD' },
+  { category: 'FX', name: 'DXY', symbol: 'TVC:DXY', description: 'US Dollar Index' },
+  { category: 'FX', name: 'EUR/USD', symbol: 'FX:EURUSD' },
+  { category: 'FX', name: 'GBP/USD', symbol: 'FX:GBPUSD' },
+  { category: 'FX', name: 'USD/JPY', symbol: 'FX:USDJPY' },
+  { category: 'FX', name: 'USD/CAD', symbol: 'FX:USDCAD' },
+  { category: 'FX', name: 'AUD/USD', symbol: 'FX:AUDUSD' },
+  { category: 'FX', name: 'NZD/USD', symbol: 'FX:NZDUSD' },
+  { category: 'FX', name: 'EUR/GBP', symbol: 'FX:EURGBP' },
+  { category: 'FX', name: 'AUD/NZD', symbol: 'FX:AUDNZD' },
+  { category: 'FX', name: 'AUD/CAD', symbol: 'FX:AUDCAD' },
   { category: 'Commodities', name: 'Gold', symbol: 'TVC:GOLD' },
   { category: 'Commodities', name: 'Silver', symbol: 'TVC:SILVER' },
-  { category: 'Commodities', name: 'Copper', symbol: 'COMEX:HG1!' },
-  { category: 'Commodities', name: 'WTI crude', symbol: 'TVC:USOIL' },
+  { category: 'Commodities', name: 'US crude', symbol: 'TVC:USOIL', description: 'WTI crude oil' },
   { category: 'Commodities', name: 'Brent crude', symbol: 'TVC:UKOIL' },
-  { category: 'Commodities', name: 'Natural gas', symbol: 'NYMEX:NG1!' },
-  { category: 'Crypto and rates', name: 'Bitcoin', symbol: 'BITSTAMP:BTCUSD' },
-  { category: 'Crypto and rates', name: 'Ethereum', symbol: 'BITSTAMP:ETHUSD' },
-  { category: 'Crypto and rates', name: 'US 10Y yield', symbol: 'TVC:US10Y' },
-  { category: 'Crypto and rates', name: 'US Dollar Index', symbol: 'TVC:DXY' }
+  { category: 'Commodities', name: 'Natural gas', symbol: 'FX:NGAS' },
+  { category: 'Commodities', name: 'Copper', symbol: 'COMEX:HG1!', description: 'Copper futures (continuous)' },
+  { category: 'Commodities', name: 'Palladium', symbol: 'OANDA:XPDUSD', description: 'Spot palladium / USD' },
+  { category: 'Commodities', name: 'Platinum', symbol: 'OANDA:XPTUSD', description: 'Spot platinum / USD' },
+  { category: 'Crypto', name: 'BTC/USD', symbol: 'BITSTAMP:BTCUSD' },
+  { category: 'Crypto', name: 'ETH/USD', symbol: 'BITSTAMP:ETHUSD' },
+  { category: 'Crypto', name: 'BTC/ETH', symbol: 'BITSTAMP:BTCUSD/BITSTAMP:ETHUSD', description: 'BTC divided by ETH (synthetic ratio)' }
 ];
 const sectorList = [
   ['Technology','XLK'],['Financials','XLF'],['Energy','XLE'],
@@ -68,7 +77,7 @@ const symbolUrl = (symbol: string) => 'https://www.tradingview.com/chart/?symbol
   <p class="market-dashboard-note">
     {mode === 'sectors'
       ? 'Each chart shows a sector ETF price divided by SPY. A rising line means relative outperformance; a falling line means underperformance. These are ETF price ratios, not total-return indices.'
-      : 'Charts are grouped by market. Change the timeframe once to update all visible candlestick charts, or use search to find a market. Where an index is unavailable in the free embedded chart, a clearly labelled, US-listed ETF proxy is shown instead.'}
+      : '31 preselected charts across indices, FX, commodities and crypto. One timeframe selector changes all visible charts. Index CFDs can differ from exchange benchmarks, and BTC/ETH is a synthetic price ratio.'}
   </p>
   {categories.map((category) => (
     <section class="market-category" data-chart-category aria-label={category}>
@@ -95,7 +104,7 @@ const symbolUrl = (symbol: string) => 'https://www.tradingview.com/chart/?symbol
       </div>
     </section>
   ))}
-  <p class="market-data-disclaimer">Charts supplied by TradingView; exchange data may be delayed and symbol availability varies. ETF proxies trade in US market hours and do not exactly track index prices or trading sessions. Charts are for research and education, not investment advice. Changing the timeframe reloads visible embedded charts. If a ratio cannot be displayed by an embedded widget, use its Expand link to view the formula directly in TradingView.</p>
+  <p class="market-data-disclaimer">Charts supplied by TradingView; exchange data may be delayed and symbol availability varies. Index CFDs are indicative, not official index cash prices. Synthetic BTC/ETH ratios may not work in the free embed; use Expand if unavailable. Charts are for research and education, not investment advice. Changing the timeframe reloads visible embedded charts. If a ratio cannot be displayed by an embedded widget, use its Expand link to view the formula directly in TradingView.</p>
 </div>
 <script is:inline src="/js/market-charts.js" defer></script>
 <style>

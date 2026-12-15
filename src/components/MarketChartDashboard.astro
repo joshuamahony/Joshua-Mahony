@@ -74,6 +74,7 @@ const symbolUrl = (symbol: string) => 'https://www.tradingview.com/chart/?symbol
     </div>
     {mode === 'snapshot' && <label class="market-search-label">Filter charts <input type="search" data-chart-filter placeholder="e.g. gold, EUR/USD…" autocomplete="off" /></label>}
   </div>
+  <p class="market-scaling-help">If candles run off the chart, <strong>double-click the right-hand price axis</strong> inside that chart to activate TradingView's Auto scale. The Reload control recreates its embed if necessary.</p>
   <p class="market-dashboard-note">
     {mode === 'sectors'
       ? 'Each chart shows a sector ETF price divided by SPY. A rising line means relative outperformance; a falling line means underperformance. These are ETF price ratios, not total-return indices.'
@@ -90,7 +91,10 @@ const symbolUrl = (symbol: string) => 'https://www.tradingview.com/chart/?symbol
                 <h3>{market.name}</h3>
                 <span>{market.description || market.symbol}</span>
               </div>
-              <a href={symbolUrl(market.linkSymbol || market.symbol)} target="_blank" rel="noopener noreferrer" aria-label={`Open ${market.name} on TradingView`}>Expand ↗</a>
+              <div class="market-chart-actions">
+                <button type="button" data-chart-reset aria-label={`Reload ${market.name} chart`} title="Reload this chart">Reload ↻</button>
+                <a href={symbolUrl(market.linkSymbol || market.symbol)} target="_blank" rel="noopener noreferrer" aria-label={`Open ${market.name} on TradingView`}>Expand ↗</a>
+              </div>
             </div>
             <div class="market-chart-host" data-chart-host aria-label={`TradingView chart for ${market.name}`}>
               <p class="market-chart-loading">Chart loads when visible…</p>
@@ -126,6 +130,11 @@ const symbolUrl = (symbol: string) => 'https://www.tradingview.com/chart/?symbol
   .market-chart-title h3 {font-size:15px;font-weight:750;color:#102033;margin:0 0 3px;line-height:1.25;}
   .market-chart-title span {font:11px system-ui,sans-serif;color:#68798b;}
   .market-chart-title a {font:700 11px system-ui,sans-serif;text-decoration:none;white-space:nowrap;color:#97754e;padding:8px 0;}
+  .market-chart-actions {display:flex;align-items:center;gap:9px;flex-shrink:0;}
+  .market-chart-actions button {font:700 11px system-ui,sans-serif;color:#97754e;border:0;background:transparent;white-space:nowrap;cursor:pointer;padding:9px 3px;min-height:36px;}
+  .market-chart-actions button:hover,.market-chart-actions a:hover {text-decoration:underline;}
+  .market-chart-actions button:focus-visible {outline:2px solid #b28d4f;outline-offset:2px;}
+  .market-scaling-help {font-size:13px;line-height:1.65;color:#536376;background:#f4f6f6;padding:12px 15px;border-left:3px solid #b28d4f;margin:16px 0;}
   .market-chart-host {height:250px;position:relative;background:#fff;}
   .market-chart-loading {margin:0;height:100%;display:grid;place-items:center;font-size:12px;color:#80909e;}
   .market-chart-source {display:flex;align-items:center;justify-content:space-between;padding:8px 12px 10px;font-size:10px;color:#75828e;}

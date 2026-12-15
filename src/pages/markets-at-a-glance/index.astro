@@ -1,0 +1,29 @@
+---
+import EditorialLayout from '../../layouts/EditorialLayout.astro';
+import MarketChartDashboard from '../../components/MarketChartDashboard.astro';
+---
+<EditorialLayout title="Markets at a Glance" description="Scan live, automatically updating charts across global indices, FX, commodities, crypto and yields. Switch 15-minute, hourly, four-hour and daily timeframes across the entire market dashboard.">
+  <div class="market-page">
+    <a class="editorial-back" href="/">← Back to homepage</a>
+    <div class="editorial-label">Market tools / Multi-market scanner</div>
+    <h1 class="editorial-title">Markets at a glance.</h1>
+    <p class="editorial-summary">A visual trading dashboard for spotting setups across indices, currencies, commodities and crypto. Scan 24 compact candlestick charts, change the timeframe across the whole page, and open any chart for a closer look.</p>
+    <nav class="market-tool-nav" aria-label="Market tools">
+      <a href="/markets-at-a-glance/" aria-current={"snapshot" === 'snapshot' ? 'page' : undefined}>Markets at a Glance</a>
+      <a href="/sector-rotation/" aria-current={"snapshot" === 'sectors' ? 'page' : undefined}>Sector Rotation</a>
+    </nav>
+    <MarketChartDashboard mode="snapshot" />
+    <div class="market-next"><a href="/sector-rotation/">Explore sector relative strength ↗</a></div>
+  </div>
+</EditorialLayout>
+<style>
+  .market-page { width:calc(100% - 48px);max-width:1380px;margin:0 auto;padding:58px 0 95px; }
+  .market-page .editorial-title {max-width:1050px;margin-bottom:18px;}
+  .market-page .editorial-summary {max-width:900px;}
+  .market-tool-nav {display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 20px;}
+  .market-tool-nav a {font-size:13px;font-weight:750;border:1px solid #d7dfdf;border-radius:5px;padding:12px 16px;color:#102033;text-decoration:none;min-height:44px;box-sizing:border-box;}
+  .market-tool-nav a[aria-current=page] {background:#102033;color:white;}
+  .market-next {border-top:1px solid #e2e7e8;margin-top:44px;padding-top:20px;}
+  .market-next a {color:#92754d;font-weight:700;}
+  @media(max-width:650px) {.market-page {width:calc(100% - 32px);padding:36px 0 65px;}.market-page .editorial-title {font-size:clamp(34px,9vw,46px);}.market-page .editorial-summary {font-size:16px;line-height:1.65;}.market-tool-nav a {flex:1;text-align:center;padding:12px 8px;}}
+</style>

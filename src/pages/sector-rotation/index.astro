@@ -1,0 +1,29 @@
+---
+import EditorialLayout from '../../layouts/EditorialLayout.astro';
+import MarketChartDashboard from '../../components/MarketChartDashboard.astro';
+---
+<EditorialLayout title="S&P 500 Sector Rotation" description="Explore S&P 500 sector relative-strength charts using XLK, XLF, XLV, XLE and the other SPDR sector ETFs divided by SPY. Compare sector leadership on daily, weekly and monthly timeframes.">
+  <div class="market-page">
+    <a class="editorial-back" href="/">← Back to homepage</a>
+    <div class="editorial-label">Market tools / Sector rotation</div>
+    <h1 class="editorial-title">Sector rotation & relative strength.</h1>
+    <p class="editorial-summary">Which S&P 500 sectors are leading or lagging? Examine all 11 sector ETF ratios against the broad market, identify changes in relative trends, and inspect potential support and resistance zones — as in the XLV/SPY example.</p>
+    <nav class="market-tool-nav" aria-label="Market tools">
+      <a href="/markets-at-a-glance/" aria-current={"sectors" === 'snapshot' ? 'page' : undefined}>Markets at a Glance</a>
+      <a href="/sector-rotation/" aria-current={"sectors" === 'sectors' ? 'page' : undefined}>Sector Rotation</a>
+    </nav>
+    <MarketChartDashboard mode="sectors" />
+    <div class="market-next"><a href="/markets-at-a-glance/">Open the multi-market scanner ↗</a></div>
+  </div>
+</EditorialLayout>
+<style>
+  .market-page { width:calc(100% - 48px);max-width:1380px;margin:0 auto;padding:58px 0 95px; }
+  .market-page .editorial-title {max-width:1050px;margin-bottom:18px;}
+  .market-page .editorial-summary {max-width:900px;}
+  .market-tool-nav {display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 20px;}
+  .market-tool-nav a {font-size:13px;font-weight:750;border:1px solid #d7dfdf;border-radius:5px;padding:12px 16px;color:#102033;text-decoration:none;min-height:44px;box-sizing:border-box;}
+  .market-tool-nav a[aria-current=page] {background:#102033;color:white;}
+  .market-next {border-top:1px solid #e2e7e8;margin-top:44px;padding-top:20px;}
+  .market-next a {color:#92754d;font-weight:700;}
+  @media(max-width:650px) {.market-page {width:calc(100% - 32px);padding:36px 0 65px;}.market-page .editorial-title {font-size:clamp(34px,9vw,46px);}.market-page .editorial-summary {font-size:16px;line-height:1.65;}.market-tool-nav a {flex:1;text-align:center;padding:12px 8px;}}
+</style>

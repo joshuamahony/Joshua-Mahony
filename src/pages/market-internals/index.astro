@@ -1,0 +1,97 @@
+---
+import EditorialLayout from '../../layouts/EditorialLayout.astro';
+---
+<EditorialLayout title="Market Internals" description="Explore index participation, sector leadership, moving-average breadth and equal-weight performance.">
+  <div class="internals">
+    <a class="editorial-back" href="/">← Back to homepage</a>
+    <div class="editorial-label">Market tools / Market internals</div>
+    <h1 class="editorial-title">Market internals.</h1>
+    <p class="editorial-summary">Look beneath the headline index move. Explore sector leadership, constituent performance and the breadth of underlying trends.</p>
+    <nav class="mi-nav" aria-label="Market tools">
+      <a href="/markets-at-a-glance/">Markets at a Glance</a><a href="/sector-rotation/">Sector Rotation</a><a href="/market-news/">Market Newswire</a><a href="/market-internals/" aria-current="page">Market Internals</a>
+    </nav>
+    <section class="mi-panel">
+      <h2>Constituent heatmap</h2>
+      <p>Choose an index or market from the TradingView toolbar. Colour represents daily performance; switch between market-cap and equal-size blocks to assess concentration and participation.</p>
+      <div class="tradingview-widget-container mi-heat">
+        <div class="tradingview-widget-container__widget"></div>
+        <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/heatmap/stock/" target="_blank" rel="noopener noreferrer">Stock heatmap by TradingView</a></div>
+        <script is:inline type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js" async>
+          {"dataSource":"SPX500","blockSize":"market_cap_basic","blockColor":"change","grouping":"sector","locale":"en","colorTheme":"light","exchanges":[],"hasTopBar":true,"isDataSetEnabled":true,"isZoomEnabled":true,"hasSymbolTooltip":true,"isMonoSize":false,"width":"100%","height":"100%"}
+        </script>
+      </div>
+    </section>
+    <section class="mi-panel">
+      <h2>Moving-average breadth</h2>
+      <p>Percentage of constituents trading above each moving average. Compare short-term participation against longer-term trend health.</p>
+      <label for="mi-index">Breadth index</label>
+      <select id="mi-index"><option value="S5">S&P 500</option><option value="ND">Nasdaq 100</option><option value="DI">Dow Jones</option></select>
+      <div id="mi-breadth" class="mi-grid" aria-live="polite"></div>
+      <p class="mi-note">Experimental breadth embeds. Some index statistics may be restricted in external widgets; use the source links if a chart is unavailable. Other global indices can be explored in the heatmap where supported.</p>
+    </section>
+    <section class="mi-panel">
+      <h2>US sector performance</h2>
+      <p>Daily price changes in the 11 US SPDR sector ETFs, used as sector performance proxies. For relative-strength charts, visit <a href="/sector-rotation/">Sector Rotation</a>.</p>
+      <div id="mi-sectors" class="mi-table"></div>
+    </section>
+    <section class="mi-panel">
+      <h2>Market concentration</h2>
+      <p>Compare the equal-weight S&P 500 ETF (RSP) with the capitalisation-weighted SPY. Relative strength in RSP can indicate broader participation; both are ETF proxies.</p>
+      <div id="mi-concentration" class="mi-table"></div>
+    </section>
+    <p class="mi-note">Market data and refresh intervals are controlled by TradingView and may be delayed or end-of-day. No independent constituent feed is connected; advance/decline counts, calculated sector rankings and index contributions are not yet available.</p>
+  </div>
+</EditorialLayout>
+<script is:inline>
+(() => {
+  function widget(host, type, config, href, label) {
+    const root=document.createElement('div');root.className='tradingview-widget-container';
+    root.style.width='100%';root.style.height='100%';
+    const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';inner.style.height='calc(100% - 32px)';root.append(inner);
+    const credit=document.createElement('div');credit.className='tradingview-widget-copyright';
+    const link=document.createElement('a');link.href=href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=label+' — TradingView';credit.append(link);root.append(credit);
+    const script=document.createElement('script');script.type='text/javascript';script.src='https://s3.tradingview.com/external-embedding/embed-widget-'+type+'.js';script.async=true;script.textContent=JSON.stringify(config);root.append(script);host.append(root);
+  }
+  const select=document.getElementById('mi-index'), grid=document.getElementById('mi-breadth');
+  function renderBreadth(){
+    grid.replaceChildren();
+    [['20','TW'],['50','FI'],['100','OH'],['200','TH']].forEach(([days,suffix])=>{
+      const symbol='INDEX:'+select.value+suffix;
+      const card=document.createElement('article');card.className='mi-chart';
+      const h=document.createElement('h3');h.textContent='Stocks above '+days+'-day SMA (%)';card.append(h);
+      const plot=document.createElement('div');plot.style.height='290px';card.append(plot);grid.append(card);
+      widget(plot,'advanced-chart',{symbol,interval:'D',range:'6M',style:'2',theme:'light',locale:'en',timezone:'Etc/UTC',autosize:true,hide_side_toolbar:true,hide_top_toolbar:true,hide_volume:true,allow_symbol_change:false,save_image:false},'https://www.tradingview.com/symbols/INDEX-'+select.value+suffix+'/', 'Open breadth series');
+    });
+  }
+  select.addEventListener('change',renderBreadth);renderBreadth();
+  const sectorSymbols=[['XLK','Technology'],['XLC','Communication services'],['XLY','Consumer discretionary'],['XLP','Consumer staples'],['XLE','Energy'],['XLF','Financials'],['XLV','Health care'],['XLI','Industrials'],['XLB','Materials'],['XLRE','Real estate'],['XLU','Utilities']];
+  function overview(id,title,symbols,height){
+    widget(document.getElementById(id),'market-overview',{colorTheme:'light',dateRange:'1M',locale:'en',isTransparent:false,showChart:false,showSymbolLogo:true,width:'100%',height:height,tabs:[{title,symbols}]},'https://www.tradingview.com/markets/etfs/','ETF performance');
+  }
+  overview('mi-sectors','US sectors',sectorSymbols.map(([s,d])=>({s:'AMEX:'+s,d})),560);
+  widget(document.getElementById('mi-concentration'),'advanced-chart',{symbol:'AMEX:RSP',compareSymbols:[{symbol:'AMEX:SPY',position:'SameScale'}],interval:'D',range:'6M',style:'2',theme:'light',locale:'en',timezone:'Etc/UTC',autosize:true,hide_side_toolbar:true,hide_volume:true,allow_symbol_change:false},'https://www.tradingview.com/symbols/AMEX-RSP/','Equal-weight comparison');
+})();
+</script>
+<style>
+.internals{width:calc(100% - 48px);max-width:1380px;margin:auto;padding:58px 0 95px}
+.internals .editorial-summary{max-width:850px}
+.mi-nav{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0}
+.mi-nav a{font-size:13px;font-weight:750;padding:12px 16px;border:1px solid #d7dfdf;border-radius:5px;min-height:44px}
+.mi-nav a[aria-current=page]{background:#102033;color:white}
+.mi-panel{background:white;border:1px solid #dfe5e5;border-radius:7px;margin:22px 0;padding:22px;min-width:0}
+.mi-panel h2{font:400 29px/1.2 Georgia,serif;margin:0 0 10px}
+.mi-panel p{color:#536376;font-size:14px;line-height:1.65}
+.mi-panel p a{color:#92754d;text-decoration:underline}
+.mi-heat{height:580px;width:100%}
+.mi-heat .tradingview-widget-container__widget{height:calc(100% - 32px)}
+.mi-panel label{font-size:13px;font-weight:750;margin-right:10px}
+.mi-panel select{font:inherit;padding:9px;border:1px solid #d7dfdf;background:white;color:#102033;border-radius:5px;max-width:100%}
+.mi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.mi-grid :global(.mi-chart){min-width:0;border:1px solid #e2e7e8;padding:10px}
+.mi-grid :global(h3){font-size:14px;margin:0 0 8px}
+.mi-table{height:590px;width:100%;min-width:0}
+#mi-concentration{height:390px}
+.mi-note{font-size:12px!important;color:#637484;line-height:1.6}
+.internals :global(.tradingview-widget-copyright){font-size:12px;text-align:center;color:#536376}
+@media(max-width:650px){.internals{width:calc(100% - 32px);padding:36px 0 65px}.internals .editorial-title{font-size:clamp(34px,9vw,46px)}.internals .editorial-summary{font-size:16px}.mi-nav a{flex:1;text-align:center;padding:10px 8px}.mi-panel{padding:14px}.mi-grid{grid-template-columns:minmax(0,1fr)}.mi-heat{height:480px}.mi-panel h2{font-size:25px}}
+</style>

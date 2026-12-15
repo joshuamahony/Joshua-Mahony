@@ -22,7 +22,7 @@
           visible.delete(entry.target);
         }
       }
-    }, { rootMargin: '500px 0px', threshold: 0.01 });
+    }, { rootMargin: '0px 0px', threshold: 0.05 });
 
     function render(card) {
       if (card.hidden || mounted.has(card)) return;
@@ -66,6 +66,21 @@
         support_host: 'https://www.tradingview.com'
       });
       wrapper.appendChild(script);
+    }
+
+    // A fresh embed restores the widget's default chart view. The exact
+    // vertical Auto mode remains inside TradingView's own iframe; users can
+    // double-click its right-hand price scale if candles are clipped.
+    function resetChart(card) {
+      mounted.delete(card);
+      render(card);
+    }
+
+    for (const button of section.querySelectorAll('[data-chart-reset]')) {
+      button.addEventListener('click', () => {
+        const card = button.closest('[data-chart-card]');
+        if (card) resetChart(card);
+      });
     }
 
     function changeInterval(value) {

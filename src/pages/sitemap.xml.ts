@@ -69,6 +69,7 @@ export const GET: APIRoute = async () => {
     { path: '/financial-content-creator/' },
     { path: '/markets-at-a-glance/' },
     { path: '/sector-rotation/' },
+    { path: '/market-news/' },
   ];
 
   // Article filenames are the permanent URL identifiers in this Astro site.

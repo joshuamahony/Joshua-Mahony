@@ -10,13 +10,13 @@ interface Props { mode: 'snapshot' | 'sectors' }
 const { mode } = Astro.props;
 const snapshot: Market[] = [
   { category: 'US equity indices', name: 'S&P 500', symbol: 'FOREXCOM:SPXUSD' },
-  { category: 'US equity indices', name: 'Nasdaq 100', symbol: 'NASDAQ:NDX' },
-  { category: 'US equity indices', name: 'Dow Jones', symbol: 'DJ:DJI' },
-  { category: 'US equity indices', name: 'Russell 2000', symbol: 'TVC:RUT' },
-  { category: 'Global equity indices', name: 'FTSE 100', symbol: 'TVC:UKX' },
-  { category: 'Global equity indices', name: 'DAX 40', symbol: 'XETR:DAX' },
-  { category: 'Global equity indices', name: 'Nikkei 225', symbol: 'TVC:NI225' },
-  { category: 'Global equity indices', name: 'Hang Seng', symbol: 'TVC:HSI' },
+  { category: 'US equity indices', name: 'Nasdaq 100 (ETF proxy)', symbol: 'NASDAQ:QQQ' },
+  { category: 'US equity indices', name: 'Dow Jones (ETF proxy)', symbol: 'AMEX:DIA' },
+  { category: 'US equity indices', name: 'Russell 2000 (ETF proxy)', symbol: 'AMEX:IWM' },
+  { category: 'Global equity indices', name: 'UK equities (EWU ETF proxy)', symbol: 'AMEX:EWU' },
+  { category: 'Global equity indices', name: 'German equities (EWG ETF proxy)', symbol: 'AMEX:EWG' },
+  { category: 'Global equity indices', name: 'Japanese equities (EWJ ETF proxy)', symbol: 'AMEX:EWJ' },
+  { category: 'Global equity indices', name: 'Hong Kong equities (EWH ETF proxy)', symbol: 'AMEX:EWH' },
   { category: 'Foreign exchange', name: 'EUR/USD', symbol: 'FX:EURUSD' },
   { category: 'Foreign exchange', name: 'GBP/USD', symbol: 'FX:GBPUSD' },
   { category: 'Foreign exchange', name: 'USD/JPY', symbol: 'FX:USDJPY' },
@@ -68,7 +68,7 @@ const symbolUrl = (symbol: string) => 'https://www.tradingview.com/chart/?symbol
   <p class="market-dashboard-note">
     {mode === 'sectors'
       ? 'Each chart shows a sector ETF price divided by SPY. A rising line means relative outperformance; a falling line means underperformance. These are ETF price ratios, not total-return indices.'
-      : 'Charts are grouped by market. Change the timeframe once to update all visible candlestick charts, or use search to find a market.'}
+      : 'Charts are grouped by market. Change the timeframe once to update all visible candlestick charts, or use search to find a market. Where an index is unavailable in the free embedded chart, a clearly labelled, US-listed ETF proxy is shown instead.'}
   </p>
   {categories.map((category) => (
     <section class="market-category" data-chart-category aria-label={category}>
@@ -95,7 +95,7 @@ const symbolUrl = (symbol: string) => 'https://www.tradingview.com/chart/?symbol
       </div>
     </section>
   ))}
-  <p class="market-data-disclaimer">Charts supplied by TradingView; exchange data may be delayed and symbol availability varies. Charts are for research and education, not investment advice. Changing the timeframe reloads visible embedded charts. If a ratio cannot be displayed by an embedded widget, use its Expand link to view the formula directly in TradingView.</p>
+  <p class="market-data-disclaimer">Charts supplied by TradingView; exchange data may be delayed and symbol availability varies. ETF proxies trade in US market hours and do not exactly track index prices or trading sessions. Charts are for research and education, not investment advice. Changing the timeframe reloads visible embedded charts. If a ratio cannot be displayed by an embedded widget, use its Expand link to view the formula directly in TradingView.</p>
 </div>
 <script is:inline src="/js/market-charts.js" defer></script>
 <style>

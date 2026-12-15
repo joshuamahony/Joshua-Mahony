@@ -55,7 +55,7 @@
         gridColor: 'rgba(16,32,51,0.05)',
         hide_top_toolbar: true,
         hide_side_toolbar: true,
-        hide_legend: false,
+        hide_legend: true,
         hide_volume: true,
         allow_symbol_change: false,
         withdateranges: false,

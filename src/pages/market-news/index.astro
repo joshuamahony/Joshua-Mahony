@@ -1,0 +1,115 @@
+---
+import EditorialLayout from '../../layouts/EditorialLayout.astro';
+import { getPublishedArticles, formatDate } from '../../lib/format';
+const latest = (await getPublishedArticles()).slice(0, 5);
+---
+<EditorialLayout title="Market Newswire | Latest Financial Market Stories" description="Follow automatically updated global financial market news, macroeconomic headlines and market-moving stories. Explore Joshua Mahony's independent market commentary alongside TradingView's news feed.">
+  <div class="newswire-page">
+    <a class="editorial-back" href="/">← Back to homepage</a>
+    <div class="editorial-label">Market tools / Financial news</div>
+    <h1 class="editorial-title">Market Newswire.</h1>
+    <p class="editorial-summary">Stay across the stories shaping financial markets. Browse automatically updated news from TradingView and explore my independent market commentary for context.</p>
+    <nav class="newswire-nav" aria-label="Explore market tools">
+      <a href="/markets-at-a-glance/">Markets at a Glance</a>
+      <a href="/sector-rotation/">Sector Rotation</a>
+      <a href="/market-news/" aria-current="page">Market Newswire</a>
+    </nav>
+    <div class="newswire-grid">
+      <section class="newswire-feed" aria-labelledby="market-news-headline">
+        <div class="newswire-section-head">
+          <div>
+            <span class="newswire-eyebrow">Provided by TradingView</span>
+            <h2 id="market-news-headline">Latest market stories</h2>
+          </div>
+          <a href="https://www.tradingview.com/news/" target="_blank" rel="noopener noreferrer">View on TradingView ↗</a>
+        </div>
+        <div class="tradingview-widget-container newswire-widget">
+          <div class="tradingview-widget-container__widget"></div>
+          <script is:inline type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
+          {
+            "displayMode": "regular",
+            "feedMode": "all_symbols",
+            "colorTheme": "light",
+            "isTransparent": true,
+            "locale": "en",
+            "width": "100%",
+            "height": 860
+          }
+          </script>
+        </div>
+        <p class="newswire-note">News selection and updates are controlled by TradingView. Publisher availability and update frequency vary. Headlines may include company and crypto stories alongside macroeconomic news. <a href="https://www.tradingview.com/news/" target="_blank" rel="noopener noreferrer">Open the full feed ↗</a></p>
+      </section>
+      <aside class="newswire-side">
+        <section class="newswire-panel" aria-labelledby="own-analysis-heading">
+          <span class="newswire-eyebrow">Joshua Mahony / Original research</span>
+          <h2 id="own-analysis-heading">Analysis &amp; perspective</h2>
+          <p class="newswire-side-intro">My take on the drivers behind market moves.</p>
+          {latest.length ? (
+            <div class="newswire-articles">
+              {latest.map(({ id, data }) => (
+                <article class="newswire-article">
+                  <time datetime={data.date.toISOString().slice(0,10)}>{formatDate(data.date)} · {data.category}</time>
+                  <h3><a href={`/commentary/${encodeURIComponent(id)}/`}>{data.title}</a></h3>
+                </article>
+              ))}
+            </div>
+          ) : <p>New market analysis will appear here as it's published.</p>}
+          <a class="newswire-more" href="/commentary/">Browse all commentary ↗</a>
+        </section>
+        <section class="newswire-panel">
+          <span class="newswire-eyebrow">Market tools</span>
+          <h2>See the charts</h2>
+          <p class="newswire-side-intro">Move from the headlines straight to the technical picture.</p>
+          <div class="newswire-links">
+            <a href="/markets-at-a-glance/"><strong>Markets at a Glance</strong><span>31 candlestick charts across markets ↗</span></a>
+            <a href="/sector-rotation/"><strong>Sector Rotation</strong><span>11 S&amp;P 500 sector relative-strength charts ↗</span></a>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <p class="newswire-disclaimer">Third-party news links and content are provided for informational purposes. Original articles belong to their respective publishers; inclusion does not imply endorsement.</p>
+  </div>
+</EditorialLayout>
+<style>
+  .newswire-page {width:calc(100% - 48px);max-width:1340px;margin:0 auto;padding:55px 0 92px;}
+  .newswire-page .editorial-title {margin-bottom:18px;}
+  .newswire-page .editorial-summary {max-width:860px;}
+  .newswire-nav {display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 35px;}
+  .newswire-nav a {border:1px solid #d7dfdf;border-radius:5px;padding:12px 15px;min-height:44px;display:inline-flex;align-items:center;font-size:13px;font-weight:700;color:#102033;text-decoration:none;box-sizing:border-box;}
+  .newswire-nav a[aria-current=page] {background:#102033;color:#fff;}
+  .newswire-grid {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:24px;align-items:start;}
+  .newswire-feed,.newswire-panel {border:1px solid #dfe5e5;border-radius:7px;background:#fff;overflow:hidden;}
+  .newswire-section-head {padding:20px 20px 15px;border-bottom:1px solid #e5e9e9;display:flex;align-items:end;justify-content:space-between;gap:15px;}
+  .newswire-section-head h2,.newswire-panel h2 {font:400 29px/1.2 Georgia,serif;color:#102033;margin:8px 0 0;}
+  .newswire-section-head>a {font-size:12px;font-weight:700;color:#92754d;white-space:nowrap;}
+  .newswire-eyebrow {font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:750;color:#92754d;}
+  .newswire-widget {width:100%;min-height:860px;}
+  .newswire-widget .tradingview-widget-container__widget {width:100%;min-height:860px;}
+  .newswire-note {font-size:12px;color:#637484;line-height:1.55;margin:0;padding:14px 20px 20px;border-top:1px solid #e5e9e9;}
+  .newswire-note a {color:#92754d;}
+  .newswire-side {display:grid;gap:20px;}
+  .newswire-panel {padding:23px 21px;}
+  .newswire-side-intro {font-size:14px;line-height:1.65;color:#536376;margin:12px 0 18px;}
+  .newswire-article {padding:14px 0;border-bottom:1px solid #e6eaeb;}
+  .newswire-article time {font-size:11px;color:#90744e;}
+  .newswire-article h3 {font:400 19px/1.35 Georgia,serif;margin:7px 0 0;color:#102033;}
+  .newswire-article h3 a {color:inherit;text-decoration:none;}
+  .newswire-article h3 a:hover {text-decoration:underline;}
+  .newswire-more {display:inline-flex;align-items:center;min-height:44px;margin-top:15px;color:#92754d;font-size:13px;font-weight:700;}
+  .newswire-links {display:grid;gap:10px;}
+  .newswire-links a {display:grid;gap:5px;border:1px solid #e5e9e9;padding:14px;text-decoration:none;color:#102033;border-radius:5px;}
+  .newswire-links span {font-size:12px;color:#92754d;}
+  .newswire-disclaimer {font-size:12px;color:#637484;line-height:1.6;margin:25px 0;}
+  @media(max-width:900px) {.newswire-grid {grid-template-columns:minmax(0,1fr);}.newswire-side {grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:650px) {
+    .newswire-page {width:calc(100% - 32px);padding:35px 0 65px;}
+    .newswire-page .editorial-title {font-size:clamp(34px,9vw,46px);}
+    .newswire-page .editorial-summary {font-size:16px;line-height:1.65;}
+    .newswire-nav {gap:7px;}
+    .newswire-nav a {flex:1;justify-content:center;text-align:center;font-size:12px;padding:10px;}
+    .newswire-side {grid-template-columns:1fr;}
+    .newswire-section-head {padding:17px 14px;align-items:start;flex-direction:column;gap:8px;}
+    .newswire-section-head h2,.newswire-panel h2 {font-size:25px;}
+    .newswire-widget,.newswire-widget .tradingview-widget-container__widget {min-height:730px;}
+  }
+</style>

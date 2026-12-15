@@ -48,18 +48,19 @@ const sectors: Market[] = sectorList.map(([name, ticker]) => ({
   description: `${ticker} / SPY`
 }));
 const markets = mode === 'sectors' ? sectors : snapshot;
+const defaultInterval = mode === 'sectors' ? 'W' : 'D';
 const categories = [...new Set(markets.map((m) => m.category))];
 const timeframes = mode === 'sectors'
   ? [{ v: 'D', n: 'Daily' },{ v: 'W', n: 'Weekly' },{ v: 'M', n: 'Monthly' }]
   : [{ v: '15', n: '15m' },{ v: '60', n: '1H' },{ v: '240', n: '4H' },{ v: 'D', n: 'Daily' }];
 const symbolUrl = (symbol: string) => 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(symbol);
 ---
-<div class="market-dashboard" data-chart-dashboard data-default-interval="D">
+<div class="market-dashboard" data-chart-dashboard data-default-interval={defaultInterval}>
   <div class="market-dashboard-controls">
     <div class="market-timeframes" role="group" aria-label="Select timeframe for all charts">
       <span class="market-control-label">All charts:</span>
       {timeframes.map(({ v, n }) => (
-        <button type="button" data-chart-interval={v} class:list={['market-timeframe', { active: v === 'D' }]} aria-pressed={v === 'D' ? 'true' : 'false'}>{n}</button>
+        <button type="button" data-chart-interval={v} class:list={['market-timeframe', { active: v === defaultInterval }]} aria-pressed={v === defaultInterval ? 'true' : 'false'}>{n}</button>
       ))}
     </div>
     {mode === 'snapshot' && <label class="market-search-label">Filter charts <input type="search" data-chart-filter placeholder="e.g. gold, EUR/USD…" autocomplete="off" /></label>}
